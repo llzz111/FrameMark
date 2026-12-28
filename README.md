@@ -8,7 +8,7 @@
 
 ![FrameMark 打点界面](https://github.com/llzz111/FrameMark/releases/download/v1.4.0/FrameMark-screenshot.jpg)
 
-<video src="https://github.com/llzz111/FrameMark/releases/download/v1.4.0/FrameMark-demo.mp4" controls muted preload="metadata"></video>
+[▶ 下载演示视频（44 秒，638 KB）](https://github.com/llzz111/FrameMark/releases/download/v1.4.0/FrameMark-demo.mp4)
 
 ## 功能
 
