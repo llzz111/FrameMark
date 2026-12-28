@@ -6,6 +6,7 @@ import json
 import random
 import subprocess
 import sys
+import tempfile
 import unittest
 import zipfile
 from pathlib import Path
@@ -24,7 +25,8 @@ from src.core.timecode import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-SAMPLE = ROOT / "samples" / "demo_sh003_v001.mp4"
+# 测试夹具动态生成到系统临时目录，不随源码分发
+SAMPLE = Path(tempfile.gettempdir()) / "framemark_test_fixtures" / "demo_sh003_v001.mp4"
 
 
 def make_sample_video() -> Path:

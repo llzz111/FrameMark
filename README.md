@@ -1,6 +1,14 @@
 # 帧级审片打点工具 FrameMark
 
+[![CI](https://github.com/llzz111/FrameMark/actions/workflows/ci.yml/badge.svg)](https://github.com/llzz111/FrameMark/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/llzz111/FrameMark)](https://github.com/llzz111/FrameMark/releases)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+
 本地离线帧级审片与返修打点工具。播放中点击画面或按 `M` 定格当前帧，就地填写穿帮原因，`Enter` 提交续播；不切窗口、不手敲时间码，视频与语音数据均不离开本机。
+
+![FrameMark 打点界面](https://github.com/llzz111/FrameMark/releases/download/v1.4.0/FrameMark-screenshot.jpg)
+
+<video src="https://github.com/llzz111/FrameMark/releases/download/v1.4.0/FrameMark-demo.mp4" controls muted preload="metadata"></video>
 
 ## 功能
 
@@ -12,12 +20,12 @@
 
 ## 快速开始
 
-**使用 Windows 成品（无需安装环境）**：下载 Release 中的单文件 exe，与 `models/`、`licenses/` 同级放置后双击运行，自动打开 `http://127.0.0.1:18765/`。缺少 `models/` 时语音按钮自动隐藏，其余功能不受影响。
+**使用 Windows 成品（无需安装环境）**：下载 Release 中的 `FrameMark_v1.4.0.zip` 并解压，双击 `FrameMark_v1.4.0.exe` 即可运行，自动打开 `http://127.0.0.1:18765/`。exe 需与 `models/`、`licenses/` 同级放置；缺少 `models/` 时语音按钮自动隐藏，其余功能不受影响。
 
 **从源码运行**：
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements.lock.txt   # 精确复现；也可用 requirements.txt
 python tools/download_streaming_model.py   # 可选，启用语音输入
 python run.py
 ```
@@ -27,6 +35,7 @@ python run.py
 **构建 Windows exe**：
 
 ```bash
+python -m pip install pyinstaller
 python -m PyInstaller build.spec --noconfirm
 ```
 
