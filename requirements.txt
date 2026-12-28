@@ -1,0 +1,6 @@
+# 运行主栈：离线审片打点 + sherpa-onnx Zipformer2 CTC 流式语音
+imageio-ffmpeg>=0.6.0
+openpyxl>=3.1.0
+pillow>=10.0.0
+numpy>=1.26,<3
+sherpa-onnx==2.0.4

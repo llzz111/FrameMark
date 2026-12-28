@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="csrf-token" content="__CSRF_TOKEN__" />
+<title>帧点 · 离线审片打点工具</title>
+<link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">帧点 <span>离线审片打点</span></div>
+  <div class="controls">
+    <div id="videoPicker" class="picker">
+      <button id="videoBtn" class="picker-btn" type="button" title="选择已导入视频"><span id="videoBtnText">未导入视频</span><span class="caret">▾</span></button>
+      <div id="videoMenu" class="picker-menu hidden"></div>
+    </div>
+    <input id="fileInput" type="file" accept="video/*,.mp4,.mov,.mkv,.avi,.webm,.m4v" multiple hidden />
+    <button id="btnImport" class="btn">导入本地视频</button>
+    <button id="btnScanDir" class="btn" title="直接登记本机剧集目录，不复制视频、不提前建索引">批量登记目录</button>
+    <button id="btnExport" class="btn primary">导出返修包</button>
+    <button id="btnExportHtml" class="btn">下载 HTML 清单</button>
+    <a id="btnDownload" class="btn small hidden" download>再次下载</a>
+    <div id="statusPill" class="status-pill" role="status" aria-live="polite">
+      <span class="dot"></span><span id="status">就绪</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="stage">
+    <div class="toolbar">
+      <span id="tcDisplay" class="tc">00:00:00:00</span>
+      <span id="frameDisplay" class="muted">帧 #0 / 0</span>
+      <span id="hint" class="hint">播放中点击画面即可打点 · Space 播放/暂停 · ←/→ 逐帧 · M 打点</span>
+      <button id="btnHelp" class="icon-btn" title="快捷键说明 (?)" aria-label="快捷键说明">?</button>
+    </div>
+
+    <div class="player-column">
+    <div id="playerWrap" class="player-wrap">
+      <video id="video" playsinline preload="auto"></video>
+      <canvas id="overlay"></canvas>
+      <div id="markConfirm" class="mark-confirm hidden" aria-live="polite"></div>
+      <div id="extendBanner" class="extend-banner hidden" role="status" aria-live="polite">
+        <span id="extendText"></span>
+        <button id="btnExtendConfirm" class="btn small" type="button">确认 (M)</button>
+        <button id="btnExtendCancel" class="btn small" type="button">取消 (Esc)</button>
+      </div>
+
+      <div id="markCard" class="mark-card hidden" role="dialog" aria-label="补充穿帮信息">
+        <div class="card-head">
+          <span id="cardLabel" class="badge">新打点</span>
+          <span id="cardTc" class="tc"></span>
+          <button id="btnCancel" class="icon-btn" title="取消 (Esc)" aria-label="取消打点">×</button>
+        </div>
+        <div class="card-body">
+          <img id="cardThumb" alt="当前帧" />
+          <div class="form">
+            <div class="card-top-row">
+              <button id="catPill" class="cat-pill" type="button" title="点击切换类型（描述框内用 Alt+1–8，框外按 1–8）">穿帮-道具 ▾</button>
+              <button id="btnVoice" class="voice-btn hidden" type="button" title="点击开始边说边出字（Alt+V），仅本机离线识别">语音 (Alt+V)</button>
+              <span id="voiceStatus" class="voice-status hidden" role="status" aria-live="polite"></span>
+            </div>
+            <textarea id="descInput" rows="2" placeholder="立即补充穿帮原因（Enter 提交并继续播放）"></textarea>
+            <div class="card-actions">
+              <button id="btnSubmit" class="btn primary small">提交续播 (Enter)</button>
+              <button id="btnMore" class="btn small" title="更多选项与常用短语 (/)" aria-label="更多选项" aria-expanded="false">⋯</button>
+            </div>
+          </div>
+        </div>
+        <div id="morePanel" class="more-panel hidden">
+          <div class="more-label">问题类型 <span class="muted">1–8 / Alt+1–8</span></div>
+          <div id="categoryBar" class="cat-bar"></div>
+          <div class="more-label">常用短语 <span class="muted">/ 切换</span></div>
+          <div id="phraseBar" class="phrases"></div>
+          <label class="hold-row"><input id="chkHold" type="checkbox" /> 提交后保持暂停（便于复核前后帧）</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="seek-wrap">
+      <div id="seekBar" class="seek-bar" title="点击或拖动定位到任意位置">
+        <div id="seekBuffer" class="seek-buffer"></div>
+        <div id="seekFill" class="seek-fill"></div>
+        <div id="seekShots" class="seek-shots"></div>
+        <div id="seekRangePreview" class="seek-range-preview hidden"></div>
+        <div id="seekMarks" class="seek-marks"></div>
+        <div id="seekThumb" class="seek-thumb"></div>
+        <div id="seekTip" class="seek-tip hidden"></div>
+      </div>
+      <div class="seek-time"><span id="curTime">00:00:00:00</span><span id="durTime">00:00:00:00</span></div>
+    </div>
+    </div>
+
+    <div class="shortcuts">
+      <span><kbd>点击</kbd>/<kbd>M</kbd> 打点</span>
+      <span><kbd>1</kbd>–<kbd>8</kbd> 选类型</span>
+      <span><kbd>/</kbd> 更多选项</span>
+      <span><kbd>Enter</kbd> 提交续播</span>
+      <span><kbd>Esc</kbd> 取消</span>
+      <span><kbd>Backspace</kbd> 撤销上条</span>
+      <span>清单「扩展为区间」后 <kbd>M</kbd>/<kbd>E</kbd> 闭合</span>
+    </div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="side-head">
+      <h2>问题清单 <span id="issueCount">0</span></h2>
+      <button id="btnRefresh" class="btn small">刷新</button>
+    </div>
+    <div id="issueList" class="issue-list"></div>
+  </aside>
+</main>
+
+<div id="scanModal" class="modal hidden" role="dialog" aria-label="批量登记本地目录">
+  <div class="modal-inner scan-inner">
+    <button id="btnCloseScan" class="icon-btn modal-close" aria-label="关闭">×</button>
+    <h3>批量登记本地视频目录</h3>
+    <p class="scan-note">服务端与浏览器在同一台电脑上，直接读取本机路径：<strong>不复制视频、不提前建索引</strong>；帧索引在该集首次打开时才建立，缓存复用。适合一次登记整季多集。</p>
+    <div class="scan-label-row">
+      <label class="scan-label" for="scanPathsInput">本地目录或视频路径（每行一个，可填多个目录）</label>
+      <button id="btnPickFolder" class="btn pick" type="button">选择文件夹…</button>
+    </div>
+    <textarea id="scanPathsInput" class="scan-input" rows="4" placeholder="例如：&#10;D:\剧集\第1季&#10;D:\剧集\第2季\EP001.mp4"></textarea>
+    <label class="hold-row"><input id="scanRecursive" type="checkbox" /> 包含子目录（默认只扫描所选目录顶层）</label>
+    <div id="scanResult" class="scan-result hidden" role="status" aria-live="polite"></div>
+    <div class="scan-actions">
+      <button id="btnScanSubmit" class="btn primary" type="button">开始登记</button>
+      <button id="btnScanCancel" class="btn" type="button">取消</button>
+    </div>
+  </div>
+</div>
+
+<div id="lightbox" class="modal hidden" role="dialog" aria-label="证据大图">
+  <div class="modal-inner">
+    <button id="btnCloseLightbox" class="icon-btn modal-close" aria-label="关闭">×</button>
+    <img id="lightboxImg" alt="证据大图" />
+  </div>
+</div>
+
+<div id="helpPanel" class="modal hidden" role="dialog" aria-label="快捷键说明">
+  <div class="modal-inner help-inner">
+    <button id="btnCloseHelp" class="icon-btn modal-close" aria-label="关闭">×</button>
+    <h3>快捷键</h3>
+    <table class="help-table">
+      <tr><td><kbd>点击</kbd> / <kbd>M</kbd></td><td>在当前帧打点并暂停</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>播放 / 暂停</td></tr>
+      <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>逐帧后退 / 前进</td></tr>
+      <tr><td><kbd>1</kbd>–<kbd>8</kbd></td><td>选择问题类型（描述框内用 <kbd>Alt</kbd>+<kbd>1</kbd>–<kbd>8</kbd>，数字键可正常输入原因）</td></tr>
+      <tr><td><kbd>/</kbd></td><td>展开 / 收起更多选项与常用短语</td></tr>
+      <tr><td><kbd>Alt</kbd>+<kbd>V</kbd></td><td>开始/结束语音录入（本机离线流式识别，边说边出字，结果需人工确认后提交）</td></tr>
+      <tr><td><kbd>Enter</kbd></td><td>提交打点并续播（Shift+Enter 换行）</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>取消当前打点 / 关闭弹层</td></tr>
+      <tr><td><kbd>Backspace</kbd></td><td>撤销最近一条问题</td></tr>
+      <tr><td>清单「扩展为区间 / 改起点 / 改终点」</td><td>进入选点态：播放或拖动到目标帧，按 <kbd>M</kbd> / <kbd>E</kbd> 确认，<kbd>Esc</kbd> 取消</td></tr>
+      <tr><td>选点态中 <kbd>←</kbd> / <kbd>→</kbd></td><td>逐帧微调；配合 <kbd>Shift</kbd> 每次 5 帧</td></tr>
+      <tr><td><kbd>?</kbd></td><td>打开本说明</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="alert"></div>
+<script src="/app.js"></script>
+</body>
+</html>
